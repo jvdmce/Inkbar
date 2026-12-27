@@ -9,7 +9,14 @@
 </p>
 
 <p align="center">
-  <a href="#build-and-open">Build and open</a> ·
+  <strong><a href="https://github.com/jvdmce/Inkbar/releases/latest/download/Inkbar-macOS.zip">Download Inkbar for macOS (ZIP)</a></strong> ·
+  <a href="https://github.com/jvdmce/Inkbar/releases/latest">Release notes and checksum</a>
+  <br>
+  <sub>macOS 26+ · Apple silicon and Intel · Not notarized by Apple · <a href="#install">First-open guidance</a></sub>
+</p>
+
+<p align="center">
+  <a href="#build-from-source">Build from source</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
   <a href="Docs/Verification.md">Testing</a> ·
   <a href="LICENSE">License</a>
@@ -26,7 +33,14 @@ Inkbar draws black behind the menu titles and status icons. On a MacBook it blen
 
 Built in Swift and AppKit for **macOS 26 or later**, on Apple silicon and Intel. It runs in the menu bar, stays out of the Dock and works offline.
 
-## Build and open
+## Install
+
+[Download Inkbar for macOS](https://github.com/jvdmce/Inkbar/releases/latest/download/Inkbar-macOS.zip) for Apple silicon or Intel. Unzip the file, drag **Inkbar.app** to Applications and open it. Look for the **drop under a line** in the menu bar. A filled drop means on. An outlined drop means off.
+
+> [!IMPORTANT]
+> The prebuilt app is ad hoc signed and **has not been notarized by Apple**. Gatekeeper normally blocks the first launch after download. Check the [SHA-256 checksum](https://github.com/jvdmce/Inkbar/releases/latest/download/Inkbar-macOS.zip.sha256) in the [release notes](https://github.com/jvdmce/Inkbar/releases/latest) and read [Apple’s guidance](https://support.apple.com/en-us/102445) if macOS cannot verify the developer. Only consider an exception if you trust the source and have verified the download. You can also build locally.
+
+## Build from source
 
 Install Xcode 27 with the macOS 27 SDK. The project includes the artwork and uses Apple frameworks only. There are no packages to download. The app builds locally without a paid developer membership.
 
@@ -37,9 +51,7 @@ make check
 open -R .build/Xcode/Build/Products/Release/Inkbar.app
 ```
 
-Finder will select the app. Copy it to Applications and open it. Look for the **drop under a line** in the menu bar. A filled drop means on. An outlined drop means off.
-
-This repository distributes source. The build uses a local signature and has no Apple notarization. Build on the Mac where you plan to use it. There is no need to change your Mac’s security settings.
+Finder will select the locally built app. Copy it to Applications and open it. This route needs no change to your Mac’s security settings.
 
 ## Controls
 
