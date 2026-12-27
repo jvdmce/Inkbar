@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+/Inkbar.app/
+/Inkbar.zip
+
+# Local-only delivery and rollback material
+/Inkbar-*.zip
+/Local/

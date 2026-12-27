@@ -1,0 +1,77 @@
+<p align="center">
+  <img src="Docs/Inkbar.png" width="92" height="92" alt="">
+</p>
+
+<h1 align="center">Inkbar</h1>
+
+<p align="center">
+  A solid black menu bar for macOS. Your wallpaper stays yours.
+</p>
+
+<p align="center">
+  <a href="#build-and-open">Build and open</a> ·
+  <a href="PRIVACY.md">Privacy</a> ·
+  <a href="Docs/Verification.md">Testing</a> ·
+  <a href="LICENSE">License</a>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Docs/Controls.png">
+    <img src="Docs/Controls-Light.png" width="328" alt="Inkbar controls with Medium corners on all displays">
+  </picture>
+</p>
+
+Inkbar draws black behind the menu titles and status icons. On a MacBook it blends the camera housing into the bar. On an external display it keeps bright wallpaper out of the menu. It works with dynamic and shuffling wallpapers because it never opens or changes them.
+
+Built in Swift and AppKit for **macOS 26 or later**, on Apple silicon and Intel. It runs in the menu bar, stays out of the Dock and works offline.
+
+## Build and open
+
+Install Xcode 27 with the macOS 27 SDK. The project includes the artwork and uses Apple frameworks only. There are no packages to download. The app builds locally without a paid developer membership.
+
+```sh
+git clone https://github.com/jvdmce/Inkbar.git
+cd Inkbar
+make check
+open -R .build/Xcode/Build/Products/Release/Inkbar.app
+```
+
+Finder will select the app. Copy it to Applications and open it. Look for the **drop under a line** in the menu bar. A filled drop means on. An outlined drop means off.
+
+This repository distributes source. The build uses a local signature and has no Apple notarization. Build on the Mac where you plan to use it. There is no need to change your Mac’s security settings.
+
+## Controls
+
+| Action | Result |
+| --- | --- |
+| Click the drop | Open the panel. Click again or press Escape to close it. |
+| Option-click the drop | Toggle the bar immediately. The illustration in the panel is also a switch. |
+| Corners | Choose Off, Small, Medium or Large. Medium is a good starting point for a maximized window. |
+| Round bottom corners | Use the same size at the two bottom edges of the screen. Choose a corner size first. |
+| Displays | Apply the effect to all menu bars, only the built-in screen or only external displays. |
+| Open at Login | Ask macOS to start Inkbar at sign-in. Off by default. |
+| Show Inkbar icon | Turn it off to hide the drop. Open Inkbar again from Finder or Spotlight to bring it back. |
+| Privacy | Read the local policy and reset appearance choices. Login registration is separate. |
+| Quit Inkbar | Remove the bar and corners immediately. |
+
+## How the corners work
+
+Small black curves sit just below the menu bar at the two outer screen edges. They fill the wallpaper gaps behind rounded windows while leaving the windows themselves untouched. The optional lower curves follow the physical bottom corners of each selected screen, even if the Dock reserves space above them. The curves also show on the empty desktop. Small, Medium and Large use 10, 16 and 24 points. These are Inkbar presets and can differ from another app’s window radius. Inkbar does not track the active app or follow individual windows. It cannot fill gaps around floating windows or between tiled windows.
+
+## Privacy and resource use
+
+The sandboxed release has no network entitlements. It does not need Accessibility, Screen Recording, Input Monitoring, administrator access or access to personal files. No telemetry, ads, accounts or background updater. [Read the full policy](PRIVACY.md).
+
+Inkbar responds to display, Space and wake notifications. There is no polling or continuous rendering. The panel loads on demand and is released on close. [See the checks and how to repeat them](Docs/Verification.md).
+
+## Troubleshooting
+
+- **The bar looks tinted.** Inkbar works best with the standard transparent menu bar. Check System Settings → Menu Bar → Show menu bar background. Reduce Transparency or Increase Contrast can also affect the result. Inkbar leaves those settings alone.
+- **The titles are dark.** macOS chooses the foreground color. If a bright wallpaper makes it hard to read, Option-click the drop to switch off or choose a darker top edge for the wallpaper.
+- **A screen has no black bar.** Check Displays. macOS may hide the menu during full screen or auto-hide. On a shared desktop with a single menu bar, only the primary display gets the strip.
+- **The icon is hidden.** Open Inkbar again. To uninstall, turn off Open at Login if enabled, quit Inkbar and move the app to the Trash.
+
+## Free sharing
+
+Inkbar is **source-available** under the [Inkbar Free Sharing License](LICENSE). Use it at home, school or work. You can study, modify and share it for free. When sharing a version, provide the matching editable source under the same terms. Selling it, adding advertising or otherwise monetizing it is prohibited.
