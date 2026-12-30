@@ -154,9 +154,39 @@ enum SmokeTest {
             )
             _ = delegate.applicationShouldHandleReopen(app, hasVisibleWindows: true)
             check(delegate.isIconVisible && !Settings().iconHidden, "Reopen did not restore the icon")
-            check(visiblePanels().count == 1, "Reopen did not restore the controls")
+            check(visiblePanels().isEmpty, "Panel appeared before the icon was placed")
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.05) {
+            guard visiblePanels().count == 1, let panel = visiblePanels().first, let screen = panel.screen else {
+                fail("Reopen did not restore the controls")
+            }
+            let frame = panel.frame
+            let visible = screen.visibleFrame
+            let bar = ControlPanel.statusWindow(for: delegate.statusButton)
+            let top = min(visible.maxY, bar?.frame.minY ?? visible.maxY)
+            check(abs(frame.maxY - (top - 6)) <= 1, "Reopened panel is not below the menu bar")
+            if let bar {
+                check(bar.screen == screen, "Panel opened on another display")
+                let center = min(
+                    max(bar.frame.midX, visible.minX + 6 + frame.width / 2),
+                    visible.maxX - 6 - frame.width / 2)
+                check(abs(frame.midX - center) <= 1, "Panel missed the restored icon")
+            } else {
+                check(abs(frame.midX - visible.midX) <= 1, "Fallback panel did not open at the top center")
+            }
+            print("Hidden-icon recovery checked at", frame, "under", String(describing: bar?.frame))
             delegate.statusButton?.performClick(nil)
             check(visiblePanels().isEmpty, "Icon did not close the reopened panel")
+            delegate.statusButton?.performClick(nil)
+            guard let next = visiblePanels().first else { fail("Could not reopen the controls") }
+            let hide = next.controls.iconSwitch
+            hide.state = .off
+            hide.sendAction(hide.action, to: hide.target)
+            _ = delegate.applicationShouldHandleReopen(app, hasVisibleWindows: true)
+            delegate.activateStatusItem(option: false)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.65) {
+            check(visiblePanels().isEmpty, "A cancelled restore brought the controls back")
             print("Display selection, corner resizing, icon recovery and second-click dismissal passed.")
             delegate.applicationWillTerminate(Notification(name: NSApplication.willTerminateNotification))
             check(visibleStrips().isEmpty && visibleCorners().isEmpty, "Windows remain after teardown")

@@ -63,7 +63,7 @@ Finder will select the locally built app. Copy it to Applications and open it. T
 | Round bottom corners | Use the same size at the two bottom edges of the screen. Choose a corner size first. |
 | Displays | Apply the effect to all menu bars, only the built-in screen or only external displays. |
 | Open at Login | Ask macOS to start Inkbar at sign-in. Off by default. |
-| Show Inkbar icon | Turn it off to hide the drop. Open Inkbar again from Finder or Spotlight to bring it back. |
+| Show Inkbar icon | Turn it off to hide the drop. Reopen Inkbar from Finder or Spotlight to restore the drop and open the controls below it. |
 | Privacy | Read the local policy and reset appearance choices. Login registration is separate. |
 | Quit Inkbar | Remove the bar and corners immediately. |
 
@@ -82,7 +82,8 @@ Inkbar responds to display, Space and wake notifications. There is no polling or
 - **The bar looks tinted.** Inkbar works best with the standard transparent menu bar. Check System Settings → Menu Bar → Show menu bar background. Reduce Transparency or Increase Contrast can also affect the result. Inkbar leaves those settings alone.
 - **The titles are dark.** macOS chooses the foreground color. If a bright wallpaper makes it hard to read, Option-click the drop to switch off or choose a darker top edge for the wallpaper.
 - **A screen has no black bar.** Check Displays. macOS may hide the menu during full screen or auto-hide. On a shared desktop with a single menu bar, only the primary display gets the strip.
-- **The icon is hidden.** Open Inkbar again. To uninstall, turn off Open at Login if enabled, quit Inkbar and move the app to the Trash.
+- **The icon is hidden.** Reopen Inkbar. If the menu bar is too crowded to show the drop, the controls open near the top center of the active display.
+- **Uninstall.** Turn off Open at Login if enabled, quit Inkbar and move the app to the Trash.
 
 ## Free sharing
 

@@ -45,12 +45,37 @@ final class ControlPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    func present(under button: NSStatusBarButton?) {
-        let anchor = button?.window
+    /// AppKit can expose a zero-height or offscreen window while restoring an icon.
+    /// A frame merely intersecting the screen is not enough to place the panel.
+    static func isMenuBarFrame(_ frame: CGRect, on display: CGRect, visible: CGRect) -> Bool {
+        // The temporary frame can reach the menu bar at the left edge before
+        // AppKit sets the item's horizontal position.
+        guard !frame.isEmpty, !visible.isEmpty, (12...96).contains(frame.height),
+            frame.minX > display.minX, frame.maxX <= display.maxX + 1,
+            frame.maxY <= display.maxY + 1,
+            display.contains(CGPoint(x: frame.midX, y: frame.midY))
+        else { return false }
+        // Auto-hide can leave no reserved inset even while the menu is revealed.
+        let depth = max(frame.height, min(96, display.maxY - visible.maxY))
+        return frame.midY >= display.maxY - depth
+    }
+
+    static func statusWindow(for button: NSStatusBarButton?) -> NSWindow? {
+        func usable(_ window: NSWindow) -> Bool {
+            guard window.isVisible, let screen = window.screen else { return false }
+            return isMenuBarFrame(window.frame, on: screen.frame, visible: screen.visibleFrame)
+        }
+        if let direct = button?.window, usable(direct) { return direct }
+        // On macOS 27 the button can be detached while its visible counterpart
+        // already exists. Inkbar owns one status item. Only consider our own windows.
+        return NSApp.windows.first {
+            $0.level == .statusBar && !($0 is ControlPanel) && usable($0)
+        }
+    }
+
+    func present(under anchor: NSWindow?) {
         if let screen = anchor?.screen ?? NSScreen.main ?? NSScreen.screens.first {
-            let frame = anchor.flatMap { $0.frame.intersects(screen.frame) ? $0.frame : nil }
-            let origin = Self.origin(for: self.frame.size, anchor: frame, in: screen.visibleFrame)
-            setFrameOrigin(origin)
+            setFrameOrigin(Self.origin(for: frame.size, anchor: anchor?.frame, in: screen.visibleFrame))
         } else {
             center()
         }

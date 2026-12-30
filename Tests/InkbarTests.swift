@@ -270,6 +270,46 @@ struct AppKitTests {
 struct PanelTests {
     init() { _ = NSApplication.shared }
 
+    @Test func restoredIconRejectsPlaceholderAndUnsettledFrames() {
+        let display = CGRect(x: 0, y: 0, width: 3008, height: 1692)
+        let visible = CGRect(x: 0, y: 0, width: 3008, height: 1662)
+        for frame in [
+            CGRect.zero,
+            CGRect(x: 0, y: 0, width: 38, height: 0),
+            CGRect(x: 0, y: 0, width: 38, height: 30),
+            CGRect(x: 0, y: -30, width: 38, height: 30),
+            CGRect(x: 0, y: 1662, width: 38, height: 30),
+            CGRect(x: 2468, y: 0, width: 38, height: 30),
+            CGRect(x: 2468, y: 1632, width: 38, height: 30),
+            CGRect(x: 2468, y: 1662, width: 0, height: 30),
+            CGRect(x: 2468, y: 1692, width: 38, height: 30),
+            CGRect(x: 3100, y: 1662, width: 38, height: 30),
+            CGRect(x: 2323, y: 1244, width: 328, height: 412),
+        ] {
+            #expect(!ControlPanel.isMenuBarFrame(frame, on: display, visible: visible))
+        }
+        let anchor = CGRect(x: 2468, y: 1662, width: 38, height: 30)
+        let panel = CGSize(width: 328, height: 412)
+        #expect(ControlPanel.isMenuBarFrame(anchor, on: display, visible: visible))
+        #expect(ControlPanel.origin(for: panel, anchor: anchor, in: visible) == CGPoint(x: 2323, y: 1244))
+        #expect(ControlPanel.origin(for: panel, anchor: nil, in: visible) == CGPoint(x: 1340, y: 1244))
+    }
+
+    @Test func menuPlacementSupportsStackedNotchedAndAutoHiddenDisplays() {
+        let display = CGRect(x: -1512, y: -982, width: 1512, height: 982)
+        let visible = CGRect(x: -1512, y: -900, width: 1512, height: 863)
+        let anchor = CGRect(x: -400, y: -37, width: 38, height: 37)
+        let panel = CGSize(width: 328, height: 412)
+        #expect(ControlPanel.isMenuBarFrame(anchor, on: display, visible: visible))
+        #expect(ControlPanel.isMenuBarFrame(anchor, on: display, visible: display))
+        #expect(ControlPanel.origin(for: panel, anchor: anchor, in: visible) == CGPoint(x: -545, y: -455))
+        #expect(ControlPanel.origin(for: panel, anchor: anchor, in: display) == CGPoint(x: -545, y: -455))
+        let above = display.offsetBy(dx: 120, dy: 2100)
+        #expect(!ControlPanel.isMenuBarFrame(anchor, on: above, visible: above))
+        let moved = anchor.offsetBy(dx: 120, dy: 2100)
+        #expect(ControlPanel.isMenuBarFrame(moved, on: above, visible: above))
+    }
+
     @Test func panelStaysOnTheClickedDisplayAtBothEdges() {
         let size = CGSize(width: 328, height: 266)
         let visible = CGRect(x: -1920, y: -200, width: 1920, height: 1050)

@@ -36,16 +36,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let backdrop = Backdrop()
     private var item: NSStatusItem?
     private var panel: ControlPanel?
+    private var restoringIcon = false
     private var press = StatusPress()
     var isIconVisible: Bool { item?.isVisible == true }
     var statusButton: NSStatusBarButton? { item?.button }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if !settings.iconHidden || !Self.loginLaunch(NSAppleEventManager.shared().currentAppleEvent) {
+        let wasHidden = settings.iconHidden
+        let restoreOnLaunch = wasHidden && !Self.loginLaunch(NSAppleEventManager.shared().currentAppleEvent)
+        if !wasHidden || restoreOnLaunch {
             installIcon()
         }
         backdrop.onLayoutChange = { [weak self] in self?.updateControls() }
         apply()
+        if restoreOnLaunch { waitForIconPlacement() }
     }
 
     // This only reads our own launch reason. No Apple events are sent to another app.
@@ -91,11 +95,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if item == nil {
             installIcon()
             apply()
-        } else if !press.shouldHandleReopen() {
-            return true
+            waitForIconPlacement()
+        } else if !restoringIcon && press.shouldHandleReopen() {
+            present()
         }
-        present()
         return true
+    }
+
+    private static let placementNotifications = [
+        NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.didChangeScreenNotification,
+    ]
+
+    private func waitForIconPlacement() {
+        restoringIcon = true
+        for name in Self.placementNotifications {
+            NotificationCenter.default.addObserver(self, selector: #selector(iconMoved), name: name, object: nil)
+        }
+        schedulePlacement()
+        // The icon may be crowded out entirely. Still make the controls accessible.
+        perform(#selector(placementTimedOut), with: nil, afterDelay: 0.3, inModes: [.common])
+    }
+
+    @objc private func iconMoved(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow, window.level == .statusBar else { return }
+        schedulePlacement()
+    }
+
+    private func schedulePlacement() {
+        // AppKit sometimes positions the icon vertically and horizontally in separate steps.
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(placeIfReady), object: nil)
+        perform(#selector(placeIfReady), with: nil, afterDelay: 0.016, inModes: [.common])
+    }
+
+    @objc private func placeIfReady() {
+        guard restoringIcon, ControlPanel.statusWindow(for: statusButton) != nil else { return }
+        present()
+    }
+
+    @objc private func placementTimedOut() {
+        if restoringIcon { present() }
+    }
+
+    private func stopWaitingForIcon() {
+        guard restoringIcon else { return }
+        restoringIcon = false
+        for name in Self.placementNotifications {
+            NotificationCenter.default.removeObserver(self, name: name, object: nil)
+        }
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(placeIfReady), object: nil)
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(placementTimedOut), object: nil)
     }
 
     private func apply() {
@@ -127,7 +175,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func activateStatusItem(option: Bool) {
-        switch press.action(panelOpen: panel != nil, option: option) {
+        switch press.action(panelOpen: panel != nil || restoringIcon, option: option) {
         case .open: present()
         case .close: dismiss()
         case .toggleBar:
@@ -144,6 +192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func present() {
+        stopWaitingForIcon()
         if panel == nil {
             let controls = Controls(
                 toggle: { [weak self] in self?.toggle() },
@@ -172,10 +221,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         updateControls()
-        panel?.present(under: item?.button)
+        panel?.present(under: ControlPanel.statusWindow(for: statusButton))
     }
 
     private func dismiss(lostFocus: Bool = false) {
+        stopWaitingForIcon()
         guard let closing = panel else { return }
         if lostFocus { press.lostFocus() }
         panel = nil
